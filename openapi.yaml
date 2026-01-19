@@ -1,0 +1,217 @@
+openapi: 3.0.3
+info:
+  title: Permission Service API
+  description: API for managing user permissions on master data types and labs
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /hello:
+    get:
+      summary: Health check endpoint
+      description: Returns a simple greeting message
+      operationId: hello
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Successful response
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Hello from Quarkus REST
+
+  /reference-data/master-data-types:
+    get:
+      summary: Get all master data types
+      description: Returns a list of all master data types in the system
+      operationId: getAllMasterDataTypes
+      tags:
+        - Reference Data
+      responses:
+        '200':
+          description: List of all master data types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MasterDataType'
+
+  /reference-data/labs:
+    get:
+      summary: Get all lab IDs
+      description: Returns a list of all lab IDs in the system
+      operationId: getAllLabIds
+      tags:
+        - Reference Data
+      responses:
+        '200':
+          description: List of all lab IDs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                  example: "0025"
+
+  /users/{userId}/master-data-types:
+    get:
+      summary: Get master data types for a user
+      description: Returns all master data types that the specified user has access to
+      operationId: getMasterDataTypes
+      tags:
+        - Permissions
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: The unique identifier of the user
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '200':
+          description: List of master data types accessible to the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MasterDataType'
+
+  /users/{userId}/master-data-types/{masterDataTypeId}:
+    get:
+      summary: Get lab permissions for a master data type
+      description: Returns all lab permissions for a specific user and master data type combination
+      operationId: getLabPermissionsForMasterDataType
+      tags:
+        - Permissions
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: The unique identifier of the user
+          schema:
+            type: integer
+            format: int64
+            example: 1
+        - name: masterDataTypeId
+          in: path
+          required: true
+          description: The unique identifier of the master data type
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '200':
+          description: List of lab permissions for the specified master data type
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LabPermission'
+
+  /users/{userId}/labs/{labId}:
+    get:
+      summary: Get master data permissions for a lab
+      description: Returns all master data type permissions for a specific user and lab combination
+      operationId: getMasterDataPermissionsForLab
+      tags:
+        - Permissions
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: The unique identifier of the user
+          schema:
+            type: integer
+            format: int64
+            example: 1
+        - name: labId
+          in: path
+          required: true
+          description: The lab identifier (4-character code)
+          schema:
+            type: string
+            maxLength: 4
+            example: "0025"
+      responses:
+        '200':
+          description: List of master data permissions for the specified lab
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MasterDataPermission'
+
+components:
+  schemas:
+    MasterDataType:
+      type: object
+      description: A master data type entity
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique identifier
+          example: 1
+        name:
+          type: string
+          description: Name of the master data type
+          example: GLOBAL_MATERIAL_CODE
+      required:
+        - id
+        - name
+
+    LabPermission:
+      type: object
+      description: Permission level for a specific lab
+      properties:
+        labId:
+          type: string
+          description: The lab identifier (4-character code)
+          example: "0025"
+        permissionLevel:
+          type: string
+          description: Permission level (1 = read-only, 2 = read-write)
+          enum:
+            - "1"
+            - "2"
+          example: "2"
+      required:
+        - labId
+        - permissionLevel
+
+    MasterDataPermission:
+      type: object
+      description: Permission level for a specific master data type
+      properties:
+        masterDataTypeId:
+          type: integer
+          format: int64
+          description: Unique identifier of the master data type
+          example: 1
+        masterDataTypeName:
+          type: string
+          description: Name of the master data type
+          example: GLOBAL_MATERIAL_CODE
+        permissionLevel:
+          type: string
+          description: Permission level (1 = read-only, 2 = read-write)
+          enum:
+            - "1"
+            - "2"
+          example: "2"
+      required:
+        - masterDataTypeId
+        - masterDataTypeName
+        - permissionLevel
